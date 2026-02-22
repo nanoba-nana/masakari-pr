@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>まさかり｜ゆるっとできる化</title>
+    <meta name="description" content="初心者のママがAIで「できない」を「楽しくできた💡」に。Kindle作家・元公務員。実験→仕組み化→共有。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Klee+One:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --bg: #fff5f8;
+            --bg2: #ffeef4;
+            --bg3: #fff0f6;
+            --card-bg: #ffffffcc;
+            --text: #3d2030;
+            --text-sub: #8a5f70;
+            --accent: #e8699a;
+            --accent2: #f5a8c8;
+            --accent3: #f9c8dc;
+            --mint: #7ec8c0;
+            --yellow: #f7d87c;
+            --white: #ffffff;
+            --serif: 'Klee One', cursive;
+            --body: 'Zen Maru Gothic', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: var(--body);
+            color: var(--text);
+            background: var(--bg);
+            overflow-x: hidden;
+            line-height: 1.7
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: .025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* ── Loading ── */
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fde8f0, #ffe4f0);
+            transition: transform .9s cubic-bezier(.7, 0, .3, 1);
+        }
+
+        .loader.done {
+            transform: translateY(-100%)
+        }
+
+        .loader-icon {
+            font-size: 3.5rem;
+            animation: bounce 1s ease-in-out infinite
+        }
+
+        .loader-text {
+            margin-top: 12px;
+            font-size: .85rem;
+            color: var(--accent);
+            letter-spacing: .15em
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+
+        /* ── Blobs ── */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .18;
+            z-index: 0;
+            pointer-events: none;
+            will-change: transform
+        }
+
+        .b1 {
+            width: 500px;
+            height: 500px;
+            background: #f9a8c8;
+            top: -180px;
+            left: -160px;
+            animation: fl1 12s ease-in-out infinite
+        }
+
+        .b2 {
+            width: 420px;
+            height: 420px;
+            background: #f5d0e8;
+            bottom: -120px;
+            right: -120px;
+            animation: fl2 14s ease-in-out infinite
+        }
+
+        .b3 {
+            width: 360px;
+            height: 360px;
+            background: #c8ece8;
+            top: 40%;
+            left: 55%;
+            animation: fl3 16s ease-in-out infinite
+        }
+
+        @keyframes fl1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(35px, -45px)
+            }
+        }
+
+        @keyframes fl2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(-30px, 35px)
+            }
+        }
+
+        @keyframes fl3 {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(20px, -28px)
+            }
+        }
+
+        /* ── Utility ── */
+        .wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-size: .72rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: .06em;
+            margin-bottom: 10px
+        }
+
+        .sec-title {
+            font-family: var(--serif);
+            font-size: clamp(1.7rem, 4vw, 2.6rem);
+            color: var(--text);
+            margin-bottom: 36px;
+            line-height: 1.25
+        }
+
+        /* scroll animation base */
+        .a0 {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity .75s ease, transform .75s ease
+        }
+
+        .al {
+            opacity: 0;
+            transform: translateX(-36px);
+            transition: opacity .7s ease, transform .7s ease
+        }
+
+        .ar {
+            opacity: 0;
+            transform: translateX(36px);
+            transition: opacity .7s ease, transform .7s ease
+        }
+
+        .as {
+            opacity: 0;
+            transform: scale(.9);
+            transition: opacity .6s ease, transform .6s ease
+        }
+
+        .a0.on,
+        .al.on,
+        .ar.on,
+        .as.on {
+            opacity: 1;
+            transform: none
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 100px 20px 80px;
+            background: linear-gradient(160deg, #fff0f6 0%, #ffe4f0 40%, #fde0ee 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 100px;
+            clip-path: polygon(0 60%, 100% 0, 100% 100%, 0 100%);
+            background: var(--bg);
+            pointer-events: none
+        }
+
+        .hero-inner {
+            max-width: 660px;
+            position: relative;
+            z-index: 1
+        }
+
+        .hero-avatar-wrap {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 28px;
+            animation: fadeUp .8s cubic-bezier(.16, 1, .3, 1) .2s both
+        }
+
+        .hero-avatar {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid var(--white);
+            box-shadow: 0 8px 40px rgba(232, 105, 154, .22)
+        }
+
+        .hero-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .avatar-ring {
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px dashed var(--accent2);
+            animation: spin 18s linear infinite;
+            opacity: .5
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .hero-name {
+            font-family: var(--serif);
+            font-size: clamp(1.3rem, 4vw, 2rem);
+            line-height: 1.35;
+            color: var(--text);
+            margin-bottom: 10px;
+            animation: fadeUp .8s cubic-bezier(.16, 1, .3, 1) .4s both;
+            cursor: default;
+            transition: all .4s;
+            white-space: nowrap
+        }
+
+        .hero-name:hover {
+            background: linear-gradient(90deg, var(--accent), #f5a8c8, #a8d8e8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hero-sub {
+            font-size: clamp(.9rem, 2vw, 1.15rem);
+            color: var(--accent);
+            letter-spacing: .06em;
+            margin-bottom: 18px;
+            min-height: 2em;
+            animation: fadeUp .8s cubic-bezier(.16, 1, .3, 1) .6s both
+        }
+
+        .hero-bio {
+            font-size: .92rem;
+            color: var(--text-sub);
+            max-width: 480px;
+            margin: 0 auto;
+            animation: fadeUp .8s cubic-bezier(.16, 1, .3, 1) .8s both
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            margin-top: 28px;
+            animation: fadeUp .8s cubic-bezier(.16, 1, .3, 1) 1s both
+        }
+
+        .stat {
+            text-align: center
+        }
+
+        .stat-num {
+            font-family: var(--serif);
+            font-size: 1.5rem;
+            color: var(--accent);
+            display: block
+        }
+
+        .stat-label {
+            font-size: .72rem;
+            color: var(--text-sub)
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ── ABOUT ── */
+        .about {
+            padding: 80px 0;
+            background: var(--bg)
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px
+        }
+
+        .about-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(232, 105, 154, .15);
+            border-radius: 20px;
+            padding: 26px 22px;
+            transition: all .35s ease
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 44px rgba(232, 105, 154, .15);
+            border-color: var(--accent2)
+        }
+
+        .about-card .num {
+            font-family: var(--serif);
+            font-size: 2rem;
+            color: var(--accent2);
+            margin-bottom: 6px;
+            display: block
+        }
+
+        .about-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text)
+        }
+
+        .about-card p {
+            font-size: .82rem;
+            color: var(--text-sub);
+            line-height: 1.65
+        }
+
+        /* ── CLIP DIVIDER ── */
+        .clip-down {
+            height: 60px;
+            background: var(--bg2);
+            clip-path: polygon(0 0, 100% 100%, 100% 100%, 0 100%);
+            margin-top: -2px
+        }
+
+        .clip-up {
+            height: 60px;
+            background: var(--bg2);
+            clip-path: polygon(0 100%, 100% 0, 100% 100%, 0 100%);
+            margin-top: -2px
+        }
+
+        /* ── SNS ── */
+        .sns-sec {
+            padding: 60px 0 80px;
+            background: var(--bg2);
+            text-align: center
+        }
+
+        .sns-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 8px
+        }
+
+        .sns-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 26px;
+            border-radius: 50px;
+            background: #fff;
+            border: 2px solid transparent;
+            color: var(--text);
+            text-decoration: none;
+            font-size: .88rem;
+            font-weight: 700;
+            box-shadow: 0 3px 16px rgba(232, 105, 154, .12);
+            transition: all .3s cubic-bezier(.4, 0, .2, 1);
+            position: relative;
+            overflow: hidden
+        }
+
+        .sns-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            opacity: 0;
+            transition: opacity .3s;
+            z-index: 0;
+            border-radius: 50px
+        }
+
+        .sns-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(232, 105, 154, .25)
+        }
+
+        .sns-btn:hover::before {
+            opacity: 1
+        }
+
+        .sns-btn:hover span,
+        .sns-btn:hover svg {
+            color: #fff;
+            fill: #fff
+        }
+
+        .sns-btn span,
+        .sns-btn svg {
+            position: relative;
+            z-index: 1;
+            transition: color .3s, fill .3s
+        }
+
+        .sns-btn svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0
+        }
+
+        .sns-btn img.icon {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+            border-radius: 4px
+        }
+
+        .btn-threads img.icon {
+            filter: brightness(0) invert(1)
+        }
+
+        /* Threads main highlight */
+        .btn-threads {
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .2);
+            padding: 16px 32px;
+            font-size: .95rem
+        }
+
+        .btn-threads::before {
+            background: linear-gradient(135deg, #333, #555)
+        }
+
+        .btn-threads svg,
+        .btn-threads span {
+            color: #fff;
+            fill: #fff
+        }
+
+        .btn-note {
+            background: #41c9b4;
+            color: #fff;
+            border: none
+        }
+
+        .btn-note::before {
+            background: #2dba87
+        }
+
+        .btn-note svg,
+        .btn-note span {
+            color: #fff;
+            fill: #fff
+        }
+
+        .btn-line {
+            background: #06c755;
+            color: #fff;
+            border: none
+        }
+
+        .btn-line::before {
+            background: #00a040
+        }
+
+        .btn-line svg,
+        .btn-line span {
+            color: #fff;
+            fill: #fff
+        }
+
+        /* ── KINDLE ── */
+        .kindle-sec {
+            padding: 80px 0;
+            background: var(--bg)
+        }
+
+        .kindle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px
+        }
+
+        .k-card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1.5px solid rgba(232, 105, 154, .12);
+            text-decoration: none;
+            color: var(--text);
+            display: block;
+            box-shadow: 0 4px 20px rgba(232, 105, 154, .08);
+            transition: all .35s ease
+        }
+
+        .k-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 16px 50px rgba(232, 105, 154, .18)
+        }
+
+        .k-cover {
+            width: 100%;
+            aspect-ratio: 2/3;
+            overflow: hidden;
+            position: relative;
+            background: #f8f0f4
+        }
+
+        .k-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform .4s ease;
+            display: block
+        }
+
+        .k-card:hover .k-cover img {
+            transform: scale(1.07)
+        }
+
+        .k-cover-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            gap: 8px;
+            font-weight: 700;
+            font-size: .9rem;
+            line-height: 1.4
+        }
+
+        .k-info {
+            padding: 18px
+        }
+
+        .k-info h3 {
+            font-size: .9rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            line-height: 1.5;
+            transition: color .3s
+        }
+
+        .k-card:hover .k-info h3 {
+            color: var(--accent)
+        }
+
+        .k-info .k-sub {
+            font-size: .76rem;
+            color: var(--text-sub);
+            line-height: 1.5
+        }
+
+        .k-info .k-review {
+            font-size: .76rem;
+            color: var(--accent);
+            margin-top: 6px;
+            font-weight: 700
+        }
+
+        .k-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, var(--accent), #f07baa);
+            color: #fff;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px
+        }
+
+        /* ── TIPS ── */
+        .tips-sec {
+            padding: 80px 0;
+            background: var(--bg2)
+        }
+
+        .tips-card {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 0;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 6px 40px rgba(232, 105, 154, .12);
+            border: 1.5px solid rgba(232, 105, 154, .1);
+            text-decoration: none;
+            color: var(--text);
+            transition: all .35s ease
+        }
+
+        .tips-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(232, 105, 154, .18)
+        }
+
+        .tips-cover {
+            overflow: hidden;
+            position: relative
+        }
+
+        .tips-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            transition: transform .4s
+        }
+
+        .tips-card:hover .tips-cover img {
+            transform: scale(1.05)
+        }
+
+        .tips-info {
+            padding: 36px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        .tips-info .tips-tag {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: .1em;
+            margin-bottom: 10px;
+            text-transform: uppercase
+        }
+
+        .tips-info h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.6;
+            color: var(--text)
+        }
+
+        .tips-info p {
+            font-size: .82rem;
+            color: var(--text-sub);
+            margin-bottom: 18px;
+            line-height: 1.7
+        }
+
+        .tips-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 20px
+        }
+
+        .tips-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 26px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: .88rem;
+            box-shadow: 0 4px 18px rgba(232, 105, 154, .3);
+            transition: all .3s;
+            width: fit-content
+        }
+
+        .tips-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(232, 105, 154, .4)
+        }
+
+        /* ── NOTE ── */
+        .note-sec {
+            padding: 80px 0;
+            background: var(--bg)
+        }
+
+        .note-feat {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 0;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 6px 40px rgba(232, 105, 154, .12);
+            border: 1.5px solid rgba(232, 105, 154, .12);
+            text-decoration: none;
+            color: var(--text);
+            max-width: 840px;
+            transition: all .35s ease
+        }
+
+        .note-feat:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(232, 105, 154, .18)
+        }
+
+        .note-thumb {
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #d4e8c2, #c2d8e8, #e8c2d8)
+        }
+
+        .note-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform .4s
+        }
+
+        .note-feat:hover .note-thumb img {
+            transform: scale(1.05)
+        }
+
+        .note-body {
+            padding: 36px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px
+        }
+
+        .note-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .72rem;
+            font-weight: 700;
+            color: #41c9b4;
+            letter-spacing: .08em
+        }
+
+        .note-label img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+            border-radius: 3px
+        }
+
+        .note-body h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.55;
+            color: var(--text)
+        }
+
+        .note-body p {
+            font-size: .83rem;
+            color: var(--text-sub);
+            line-height: 1.7
+        }
+
+        .note-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 24px;
+            background: linear-gradient(135deg, #41c9b4, #2dba87);
+            color: #fff;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: .85rem;
+            width: fit-content;
+            box-shadow: 0 4px 16px rgba(65, 201, 180, .3);
+            transition: all .3s
+        }
+
+        .note-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(65, 201, 180, .4)
+        }
+
+        @media(max-width:760px) {
+            .note-feat {
+                grid-template-columns: 1fr
+            }
+
+            .note-thumb {
+                max-height: 200px
+            }
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            padding: 48px 0 32px;
+            background: var(--bg2);
+            text-align: center
+        }
+
+        .footer-sns {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 14px
+        }
+
+        .footer-sns a {
+            color: var(--text-sub);
+            transition: color .3s;
+            line-height: 0
+        }
+
+        .footer-sns a:hover {
+            color: var(--accent)
+        }
+
+        .footer-sns svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor
+        }
+
+        .footer-sns img.icon {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            border-radius: 3px;
+            opacity: .65;
+            transition: opacity .3s
+        }
+
+        .footer-sns a:hover img.icon {
+            opacity: 1
+        }
+
+        .copy {
+            font-size: .72rem;
+            color: var(--text-sub);
+            opacity: .7
+        }
+
+        /* ── Responsive ── */
+        @media(max-width:760px) {
+            .tips-card {
+                grid-template-columns: 1fr
+            }
+
+            .tips-cover {
+                max-height: 220px
+            }
+
+            .kindle-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr
+            }
+
+            .hero-name {
+                font-size: clamp(1.1rem, 5vw, 1.6rem);
+                white-space: normal;
+                text-align: center
+            }
+
+            .hero-sub {
+                font-size: .85rem
+            }
+
+            .hero-bio {
+                font-size: .84rem;
+                padding: 0 16px
+            }
+
+            .sec-title {
+                font-size: clamp(1.4rem, 6vw, 2rem)
+            }
+
+            .about-card {
+                padding: 20px
+            }
+
+            .wrap {
+                padding: 0 16px
+            }
+
+            .sns-grid {
+                flex-direction: column;
+                align-items: center
+            }
+
+            .sns-btn {
+                width: 100%;
+                max-width: 320px;
+                justify-content: center
+            }
+        }
+
+        @media(max-width:480px) {
+            .kindle-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Loading ── -->
+    <div class="loader" id="loader">
+        <span class="loader-icon">🪓</span>
+        <span class="loader-text">loading...</span>
+    </div>
+
+    <!-- ── Blobs ── -->
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-avatar-wrap">
+                <div class="avatar-ring"></div>
+                <div class="hero-avatar">
+                    <img src="avatar.jpg" alt="まさかり"
+                        onerror="this.outerHTML='<div style=\'font-size:3rem;line-height:130px;text-align:center\'>🪓</div>'">
+                </div>
+            </div>
+            <h1 class="hero-name">まさかり｜ゆるっとできる化</h1>
+            <div class="hero-sub" id="typer"></div>
+            <p class="hero-bio">
+                初心者のママ🪓がAIで「できない🌀」を<br>「楽しくできた💡」にするために<br>
+                実験→仕組み化して共有してます🐻🩷<br>
+                <small style="color:var(--accent);font-weight:700">Kindle作家｜元公務員｜ENTJ</small>
+            </p>
+
+        </div>
+    </section>
+
+    <!-- ═══════════════ ABOUT ═══════════════ -->
+    <section class="about" id="about">
+        <div class="wrap">
+            <span class="badge a0">Strengths</span>
+            <h2 class="sec-title a0">ゆるっとできる、5つの強み✨</h2>
+            <div class="about-grid">
+                <div class="about-card al">
+                    <span class="num">01</span>
+                    <h3>AI×仕組み化の実験者🔬</h3>
+                    <p>初心者目線でAIを試して、誰でも真似できる形に落とし込む。「できる化」が得意。</p>
+                </div>
+                <div class="about-card ar">
+                    <span class="num">02</span>
+                    <h3>Threads月6万円の実績💰</h3>
+                    <p>フォロワー300人の段階でThreads経由で月6万円突破。仕組みがあれば小さくても成果は出る。</p>
+                </div>
+                <div class="about-card al">
+                    <span class="num">03</span>
+                    <h3>初note 24h×20部販売📝</h3>
+                    <p>初めての有料noteを24時間で20部販売。共感×実用のコンテンツ設計が強み。</p>
+                </div>
+                <div class="about-card ar">
+                    <span class="num">04</span>
+                    <h3>Kindle作家（3冊出版）📚</h3>
+                    <p>Midjourney×CanvaでAI絵本を制作・出版。カテゴリ別3部門1位も獲得。</p>
+                </div>
+                <div class="about-card al">
+                    <span class="num">05</span>
+                    <h3>元公務員のENTJ⚡</h3>
+                    <p>安定を手放した行動力と、論理的に設計するENTJの思考力。「誰でも再現できる」がモットー。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div style="height:60px;background:var(--bg2);clip-path:polygon(0 0,100% 60px,100% 100%,0 100%);margin-top:-2px">
+    </div>
+
+    <!-- ═══════════════ SNS ═══════════════ -->
+    <section class="sns-sec" id="sns">
+        <div class="wrap" style="text-align:center">
+            <span class="badge a0">Platforms</span>
+            <h2 class="sec-title a0">つながる場所🩷</h2>
+            <p class="a0" style="color:var(--text-sub);font-size:.88rem;margin-bottom:32px">メインはThreads🧵 お気軽にフォローしてね💕
+            </p>
+            <div class="sns-grid">
+
+                <!-- Threads 公式SVG (FontAwesome版) -->
+                <a href="https://www.threads.com/@masakari_yuru.life" target="_blank" rel="noopener"
+                    class="sns-btn btn-threads as">
+                    <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" fill="#fff"
+                        style="width:20px;height:20px;flex-shrink:0;position:relative;z-index:1">
+                        <path
+                            d="M331.5 235.7c2.2.9 4.2 1.9 6.3 2.8c29.2 14.1 50.6 35.2 61.8 61.4c15.7 36.5 17.2 95.8-30.3 143.2c-36.2 36.2-80.3 52.5-142.6 53h-.3c-70.2-.5-124.1-24.1-160.4-70.2c-32.3-41-48.9-98.1-49.5-169.6V256v-.2C17 184.3 33.6 127.2 65.9 86.2C102.2 40.1 156.2 16.5 226.4 16h.3c70.3.5 124.9 24 162.3 69.9c18.4 22.7 32 50 40.6 81.7l-40.4 10.8c-7.1-25.8-17.8-47.8-32.2-65.4c-29.2-35.8-73-54.2-130.5-54.6c-57 .5-100.1 18.8-128.2 54.4C72.1 146.1 58.5 194.3 58 256c.5 61.7 14.1 109.9 40.3 143.3c28 33.5 71.1 51.7 128.2 52.1c51.1-.4 85.4-12.9 113.7-41.2c32.3-32.3 31.7-71.8 21.4-95.9c-6.1-14.2-17.1-26-31.9-34.9c-3.7 26.9-11.8 48.3-24.7 64.8c-17.1 21.8-41.4 33.6-72.7 35.3c-23.6 1.3-46.3-4.4-63.9-16c-20.8-13.8-33-34.8-34.3-59.3c-2.5-48.3 35.7-83 95.2-86.4c21.1-1.2 40.9-.3 59.2 2.8c-2.4-14.8-7.3-26.6-14.6-35.2c-10-11.7-25.6-17.7-46.2-17.8H227c-16.6 0-39 4.6-53.3 26.3l-34.4-23.6c19.2-29.1 50.3-45.1 87.8-45.1h.8c62.6.4 99.9 39.5 103.7 107.7l-.2.2zm-156 68.8c1.3 25.1 28.4 36.8 54.6 35.3c25.6-1.4 54.6-11.4 59.5-73.2c-13.2-2.9-27.8-4.4-43.4-4.4c-4.8 0-9.6.1-14.4.4c-42.9 2.4-57.2 23.2-56.2 41.8l-.1.1z" />
+                    </svg>
+                    <span>Threads をフォロー</span>
+                </a>
+
+                <!-- note 公式ロゴ -->
+                <a href="https://note.com/masakari_2025?utm_source=threads&utm_medium=social&utm_content=link_in_bio"
+                    target="_blank" rel="noopener" class="sns-btn btn-note as">
+                    <img src="noteロゴ.jpg" alt="note" class="icon">
+                    <span>note</span>
+                </a>
+
+                <!-- LINE 公式SVG -->
+                <a href="https://line.me/R/ti/p/@092ogxky?ts=09251134&oat_content=url" target="_blank" rel="noopener"
+                    class="sns-btn btn-line as">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#fff">
+                        <path
+                            d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595.066-.022.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" />
+                    </svg>
+                    <span>LINE で相談</span>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <div style="height:60px;background:var(--bg);clip-path:polygon(0 100%,100% 0,100% 100%,0 100%);margin-top:-2px">
+    </div>
+
+    <!-- ═══════════════ KINDLE ═══════════════ -->
+    <section class="kindle-sec" id="kindle">
+        <div class="wrap">
+            <span class="badge a0">Kindle Books</span>
+            <h2 class="sec-title a0">📚 Kindle作品</h2>
+            <div class="kindle-grid">
+
+                <!-- Book 1: 今日の彼氏 -->
+                <a href="https://www.amazon.co.jp/dp/B0FR3VZCNW" target="_blank" rel="noopener" class="k-card a0">
+                    <div class="k-cover">
+                        <img src="今日の彼氏.jpg" alt="今日の彼氏。">
+                    </div>
+                    <div class="k-info">
+                        <h3>今日の彼氏。</h3>
+                        <p class="k-sub">社会人女性の心を満たす、イケメン彼氏の甘いセリフ集</p>
+                        <p class="k-review">⭐ 4.9（30件レビュー）</p>
+                    </div>
+                </a>
+
+                <!-- Book 2: シマエくん -->
+                <a href="https://www.amazon.co.jp/dp/B0G3H73MSG" target="_blank" rel="noopener" class="k-card a0">
+                    <div class="k-cover">
+                        <img src="シマエくんとポカポカの森.jpg" alt="シマエくんとポカポカの森">
+                    </div>
+                    <div class="k-info">
+                        <h3>シマエくんとポカポカの森</h3>
+                        <p class="k-sub">地球温暖化ってなに？環境問題と自然がわかる親子絵本</p>
+                        <p class="k-review">⭐ 3.8（13件レビュー）</p>
+                    </div>
+                </a>
+
+                <!-- Book 3: ようこそ世界 -->
+                <a href="https://www.amazon.co.jp/dp/B0GP6RM7NR" target="_blank" rel="noopener" class="k-card a0">
+                    <div class="k-cover" style="position:relative">
+                        <img src="ようこそ世界.jpg" alt="ようこそ、世界">
+                        <span class="k-badge">🆕 新発売</span>
+                    </div>
+                    <div class="k-info">
+                        <h3>ようこそ、世界</h3>
+                        <p class="k-sub">忙しい日々から抜け出す旅</p>
+                        <p class="k-review" style="color:var(--accent2)">✨ 新発売（2026/2/19）</p>
+                    </div>
+                </a>
+
+            </div>
+            <p style="text-align:center;margin-top:28px;font-size:.82rem;color:var(--text-sub)" class="a0">
+                👉 <a href="https://www.amazon.co.jp/stores/masakari/author/B0FRJLF9KP" target="_blank" rel="noopener"
+                    style="color:var(--accent);font-weight:700">著者ページで全作品を見る →</a>
+            </p>
+        </div>
+    </section>
+
+    <div style="height:60px;background:var(--bg2);clip-path:polygon(0 0,100% 60px,100% 100%,0 100%);margin-top:-2px">
+    </div>
+
+    <!-- ═══════════════ TIPS ═══════════════ -->
+    <section class="tips-sec" id="tips">
+        <div class="wrap">
+            <span class="badge a0">Tips コンテンツ</span>
+            <h2 class="sec-title a0">📖 デジタルコンテンツ</h2>
+            <a href="https://tips.jp/u/masakari2025/a/pmuMAiF0" target="_blank" rel="noopener" class="tips-card a0">
+                <div class="tips-cover">
+                    <img src="tipsサムネ.png" alt="毎日15分ずつでもできる！なにも考えずにAI絵本を作る方法">
+                </div>
+                <div class="tips-info">
+                    <p class="tips-tag">Tips デジタルコンテンツ</p>
+                    <h3>毎日15分ずつでもできる！なにも考えずにAI絵本を作る方法</h3>
+                    <p>AI課金なし・10日でKindle出版へ！手順とテンプレ付き。カテゴリ別3部門1位を獲得した方法を惜しみなく公開🪓</p>
+                    <div class="tips-price">¥5,480</div>
+                    <span class="tips-cta">詳しく見る →</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <div style="height:60px;background:var(--bg);clip-path:polygon(0 100%,100% 0,100% 100%,0 100%);margin-top:-2px">
+    </div>
+
+    <!-- ═══════════════ NOTE ═══════════════ -->
+    <section class="note-sec" id="note-link">
+        <div class="wrap">
+            <span class="badge a0">📖 Kindle ロードマップ</span>
+            <h2 class="sec-title a0">Kindleで稼ぐための<br>ロードマップ、こちらから</h2>
+            <a href="https://note.com/masakari_2025/n/n0f2500ebf4bd" target="_blank" rel="noopener"
+                class="note-feat a0">
+                <div class="note-thumb">
+                    <img src="note_article.jpg" alt="Kindleで稼ぐためのロードマップ" onerror="this.style.display='none'">
+                </div>
+                <div class="note-body">
+                    <span class="note-label">
+                        <img src="noteロゴ.jpg" alt="note"> note 有料記事
+                    </span>
+                    <h3>「Kindleで稼ぐにはどうすればいい？」<br>その答え、全部まとめました🪓</h3>
+                    <p>0→1の先へ。Kindle出版をどう進めるか、Threadsとnoteをどう使えばいいか、実体験ベースで全部公開中。</p>
+                    <span class="note-cta">ロードマップを見る →</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer>
+        <div class="footer-sns">
+            <a href="https://www.threads.com/@masakari_yuru.life" target="_blank" rel="noopener" aria-label="Threads">
+                <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"
+                    style="width:22px;height:22px;fill:currentColor">
+                    <path
+                        d="M331.5 235.7c2.2.9 4.2 1.9 6.3 2.8c29.2 14.1 50.6 35.2 61.8 61.4c15.7 36.5 17.2 95.8-30.3 143.2c-36.2 36.2-80.3 52.5-142.6 53h-.3c-70.2-.5-124.1-24.1-160.4-70.2c-32.3-41-48.9-98.1-49.5-169.6V256v-.2C17 184.3 33.6 127.2 65.9 86.2C102.2 40.1 156.2 16.5 226.4 16h.3c70.3.5 124.9 24 162.3 69.9c18.4 22.7 32 50 40.6 81.7l-40.4 10.8c-7.1-25.8-17.8-47.8-32.2-65.4c-29.2-35.8-73-54.2-130.5-54.6c-57 .5-100.1 18.8-128.2 54.4C72.1 146.1 58.5 194.3 58 256c.5 61.7 14.1 109.9 40.3 143.3c28 33.5 71.1 51.7 128.2 52.1c51.1-.4 85.4-12.9 113.7-41.2c32.3-32.3 31.7-71.8 21.4-95.9c-6.1-14.2-17.1-26-31.9-34.9c-3.7 26.9-11.8 48.3-24.7 64.8c-17.1 21.8-41.4 33.6-72.7 35.3c-23.6 1.3-46.3-4.4-63.9-16c-20.8-13.8-33-34.8-34.3-59.3c-2.5-48.3 35.7-83 95.2-86.4c21.1-1.2 40.9-.3 59.2 2.8c-2.4-14.8-7.3-26.6-14.6-35.2c-10-11.7-25.6-17.7-46.2-17.8H227c-16.6 0-39 4.6-53.3 26.3l-34.4-23.6c19.2-29.1 50.3-45.1 87.8-45.1h.8c62.6.4 99.9 39.5 103.7 107.7l-.2.2zm-156 68.8c1.3 25.1 28.4 36.8 54.6 35.3c25.6-1.4 54.6-11.4 59.5-73.2c-13.2-2.9-27.8-4.4-43.4-4.4c-4.8 0-9.6.1-14.4.4c-42.9 2.4-57.2 23.2-56.2 41.8l-.1.1z" />
+                </svg>
+            </a>
+            <a href="https://note.com/masakari_2025" target="_blank" rel="noopener" aria-label="note">
+                <img src="noteロゴ.jpg" alt="note" class="icon">
+            </a>
+            <a href="https://line.me/R/ti/p/@092ogxky" target="_blank" rel="noopener" aria-label="LINE">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595.066-.022.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" />
+                </svg>
+            </a>
+            <a href="https://www.amazon.co.jp/stores/masakari/author/B0FRJLF9KP" target="_blank" rel="noopener"
+                aria-label="Amazon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M.045 18.02c.072-.116.187-.124.348-.022 3.636 2.11 7.594 3.166 11.87 3.166 2.852 0 5.668-.533 8.447-1.595l.315-.14c.138-.06.234-.1.293-.13.226-.088.39-.046.525.13.12.174.09.336-.12.48-.256.19-.6.41-1.006.654-1.244.743-2.64 1.316-4.185 1.726a17.74 17.74 0 0 1-7.034.48 17.416 17.416 0 0 1-6.466-2.161 13.604 13.604 0 0 1-2.62-2.103l-.107-.12-.077-.072c-.15-.123-.158-.24-.027-.375zm15.86-1.234a.657.657 0 0 1-.49-.19l-.04-.046-.026-.043c-.06-.09-.088-.18-.088-.275 0-.12.038-.23.114-.33.414-.55.746-1.12.99-1.71.245-.587.368-1.255.368-2.003v-.33a8.97 8.97 0 0 0-.16-1.637 14.527 14.527 0 0 0-.462-1.767c-.2-.577-.353-1.02-.462-1.33-.297-.822-.446-1.52-.446-2.094 0-.75.235-1.39.704-1.92.468-.53 1.063-.795 1.784-.795.72 0 1.307.248 1.763.742.455.495.683 1.12.683 1.877 0 .477-.1.98-.297 1.51l-.34.9c-.15.388-.25.69-.3.908-.048.216-.072.46-.072.73 0 .42.1.757.302 1.012.23.283.553.424.976.424h.076c.322-.015.617-.098.892-.25.273-.15.525-.366.752-.65l.075-.094c.076-.1.18-.15.31-.15.188 0 .37.1.548.3.177.2.266.4.266.6 0 .16-.048.3-.143.42-.574.742-1.238 1.31-1.992 1.702-.756.393-1.573.59-2.453.59zm-5.37-7.39c-.1-.04-.228-.047-.414-.025-1.24.18-2.086.706-2.538 1.578-.45.87--.526 1.997-.225 3.382.3 1.384.9 2.632 1.796 3.742.895 1.11 1.84 1.78 2.832 2.012.4.09.777.125 1.146.104.37-.02.727-.1 1.07-.236.344-.136.6-.25.77-.34.367-.193.64-.12.822.218.183.34.09.64-.278.895-.51.355-1.187.6-2.034.74-.845.14-1.71.12-2.593-.063-1.83-.38-3.37-1.394-4.618-3.042-1.248-1.648-1.872-3.466-1.872-5.454 0-.753.113-1.492.338-2.216.226-.723.56-1.374 1.002-1.953.44-.578.973-1.04 1.598-1.386.625-.344 1.32-.516 2.08-.516.48 0 .947.065 1.4.196.453.13.76.252.918.364.158.113.292.27.4.47.11.2.165.4.165.6 0 .326-.1.605-.302.836-.2.23-.447.345-.734.345-.18 0-.358-.05-.534-.152z" />
+                </svg>
+            </a>
+        </div>
+        <p class="copy">© 2025 まさかり｜ゆるっとできる化 🪓🩷</p>
+    </footer>
+
+    <script>
+        // ── Loading ──
+        window.addEventListener('load', () => {
+            setTimeout(() => document.getElementById('loader').classList.add('done'), 900);
+        });
+
+        // ── Typewriter ──
+        const phrases = [
+            'AIでゆるっと仕組み化するママ🐻',
+            'Kindle作家｜元公務員｜ENTJ🪓',
+            '「できない」を「楽しくできた💡」に'
+        ];
+        let pi = 0, ci = 0, del = false;
+        const el = document.getElementById('typer');
+        function type() {
+            const cur = phrases[pi];
+            if (!del) {
+                el.textContent = cur.slice(0, ++ci);
+                if (ci === cur.length) { del = true; setTimeout(type, 1800); return; }
+                setTimeout(type, 70);
+            } else {
+                el.textContent = cur.slice(0, --ci);
+                if (ci === 0) { del = false; pi = (pi + 1) % phrases.length; setTimeout(type, 400); return; }
+                setTimeout(type, 35);
+            }
+        }
+        setTimeout(type, 1200);
+
+        // ── Scroll animations ──
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e, i) => {
+                if (e.isIntersecting) {
+                    setTimeout(() => e.target.classList.add('on'), i * 80);
+                    io.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.a0, .al, .ar, .as').forEach(el => io.observe(el));
+    </script>
+</body>
+
+</html>
